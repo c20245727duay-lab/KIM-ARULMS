@@ -11,27 +11,50 @@ class DashboardController extends Controller
 {
     public function __invoke(): Response
     {
-        $unitCounts = ApartmentUnit::query()
-            ->selectRaw('status, COUNT(*) as aggregate')
-            ->groupBy('status')
-            ->pluck('aggregate', 'status');
-
         $today = now()->toDateString();
-        $activeLeases = Lease::query()
+
+        $unitStats = ApartmentUnit::query()
+            ->selectRaw(
+                'COUNT(*) as total_units, '
+                . 'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as vacant_units, '
+                . 'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as occupied_units, '
+                . 'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as maintenance_units',
+                ['Vacant', 'Occupied', 'Maintenance']
+            )
+            ->first();
+
+        $leaseStats = Lease::query()
+            ->selectRaw(
+                'COUNT(*) as active_leases, '
+                . 'COALESCE(SUM(monthly_rent), 0) as monthly_revenue'
+            )
             ->whereDate('lease_start', '<=', $today)
-            ->whereDate('lease_end', '>=', $today);
+            ->whereDate('lease_end', '>=', $today)
+            ->first();
 
         $stats = [
-            'totalUnits' => (int) ApartmentUnit::query()->count(),
-            'vacantUnits' => (int) ($unitCounts['Vacant'] ?? 0),
-            'occupiedUnits' => (int) ($unitCounts['Occupied'] ?? 0),
-            'maintenanceUnits' => (int) ($unitCounts['Maintenance'] ?? 0),
-            'monthlyRevenue' => (float) (clone $activeLeases)->sum('monthly_rent'),
-            'activeLeases' => (int) (clone $activeLeases)->count(),
+            'totalUnits' => (int) $unitStats->total_units,
+            'vacantUnits' => (int) ($unitStats->vacant_units ?? 0),
+            'occupiedUnits' => (int) ($unitStats->occupied_units ?? 0),
+            'maintenanceUnits' => (int) ($unitStats->maintenance_units ?? 0),
+            'monthlyRevenue' => (float) $leaseStats->monthly_revenue,
+            'activeLeases' => (int) $leaseStats->active_leases,
         ];
 
         $recentLeases = Lease::query()
-            ->with(['tenant', 'apartmentUnit.building'])
+            ->select([
+                'lease_id',
+                'tenant_id',
+                'apartment_unit_id',
+                'monthly_rent',
+                'lease_start',
+                'lease_end',
+            ])
+            ->with([
+                'tenant:tenant_id,tenant_name',
+                'apartmentUnit:apartment_unit_id,building_id,unit_number',
+                'apartmentUnit.building:building_id,building_block',
+            ])
             ->latest()
             ->limit(5)
             ->get()

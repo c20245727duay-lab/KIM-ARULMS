@@ -14,7 +14,6 @@ return new class extends Migration
 
         Schema::create('tenants', function (Blueprint $table) {
             $table->id('tenant_id');
-
             $table->string('tenant_name');
             $table->string('tenant_email')->unique();
             $table->string('tenant_phone', 20);

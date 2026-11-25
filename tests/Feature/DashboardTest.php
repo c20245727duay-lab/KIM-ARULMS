@@ -210,6 +210,29 @@ class DashboardTest extends TestCase
             ->assertJsonPath('data.unit_number', '104A');
     }
 
+    public function test_apartment_unit_monthly_rent_can_be_updated()
+    {
+        $building = Building::create(['building_block' => 'A']);
+        $unit = ApartmentUnit::create([
+            'building_id' => $building->building_id,
+            'unit_name' => 'North View',
+            'unit_number' => '101',
+            'monthly_rent' => 1200,
+            'status' => 'Vacant',
+        ]);
+
+        $this->putJson('/api/apartment-units/' . $unit->apartment_unit_id, [
+            'monthly_rent' => 1750.50,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.monthly_rent', '1750.50');
+
+        $this->assertDatabaseHas('apartment_units', [
+            'apartment_unit_id' => $unit->apartment_unit_id,
+            'monthly_rent' => 1750.50,
+        ]);
+    }
+
     public function test_work_orders_can_be_created_and_updated()
     {
         $building = Building::create(['building_block' => 'A']);

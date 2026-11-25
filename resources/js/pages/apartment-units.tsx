@@ -15,7 +15,7 @@ type ApartmentUnit = {
     apartment_unit_id: number;
     building_id: number;
     unit_number: string;
-    monthly_rent: number | string;
+    monthly_rent: number | string | null;
     status: UnitStatus;
     building?: { building_block: string };
 };
@@ -113,7 +113,7 @@ export default function ApartmentUnits() {
         setForm({
             building_id: String(unit.building_id),
             unit_number: unit.unit_number,
-            monthly_rent: String(unit.monthly_rent),
+            monthly_rent: unit.monthly_rent == null || unit.monthly_rent === '' ? '' : String(unit.monthly_rent),
             status: unit.status,
         });
         setFormErrors({});
@@ -131,7 +131,7 @@ export default function ApartmentUnits() {
         const payload = {
             building_id: Number(form.building_id),
             unit_number: form.unit_number,
-            monthly_rent: Number(form.monthly_rent),
+            monthly_rent: form.monthly_rent.trim() === '' ? 0 : Number(form.monthly_rent),
             status: form.status,
         };
 
@@ -435,6 +435,11 @@ function Pagination({ page, lastPage, onPageChange }: { page: number; lastPage: 
     );
 }
 
-function formatAmount(value: number | string): string {
-    return new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(value));
+function formatAmount(value: number | string | null | undefined): string {
+    const amount = Number(value);
+
+    return new Intl.NumberFormat(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(Number.isFinite(amount) ? amount : 0);
 }

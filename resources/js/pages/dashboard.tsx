@@ -1,7 +1,7 @@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head } from '@inertiajs/react';
-import { Building2, DollarSign, Home, UserRound } from 'lucide-react';
+import { Building2, Home, UserRound } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Dashboard', href: '/dashboard' }];
 
@@ -85,7 +85,7 @@ export default function Dashboard({ stats, recentLeases }: DashboardProps) {
                     <StatCard
                         label="Monthly revenue"
                         value={formatAmount(stats.monthlyRevenue)}
-                        icon={<DollarSign className="h-5 w-5" />}
+                        icon={<span className="text-lg font-semibold leading-none" aria-label="Philippine peso">₱</span>}
                         accent="bg-violet-500/10 text-violet-700 dark:text-violet-300"
                     />
                 </div>

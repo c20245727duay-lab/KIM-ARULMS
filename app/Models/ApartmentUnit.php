@@ -10,6 +10,13 @@ class ApartmentUnit extends Model
 {
     protected $primaryKey = 'apartment_unit_id';
 
+    protected function casts(): array
+    {
+        return [
+            'monthly_rent' => 'decimal:2',
+        ];
+    }
+
     protected $fillable = [
         'building_id',
         'unit_name',
