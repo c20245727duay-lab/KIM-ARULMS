@@ -14,11 +14,9 @@ return new class extends Migration
 
         Schema::create('apartment_units', function (Blueprint $table) {
             $table->id('apartment_unit_id');
-
             $table->foreignId('building_id')
                 ->constrained('buildings', 'building_id')
                 ->onDelete('restrict');
-
             $table->string('unit_number');
             $table->decimal('monthly_rent', 10, 2);
             $table->enum('status', [
@@ -27,7 +25,6 @@ return new class extends Migration
                 'Maintenance'
             ])->default('Vacant');
             $table->timestamps();
-
             $table->unique(['building_id', 'unit_number']);
             $table->index('status');
         });

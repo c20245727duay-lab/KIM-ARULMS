@@ -2,19 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreWorkOrderRequest;
+use App\Http\Requests\UpdateWorkOrderStatusRequest;
 use App\Models\WorkOrder;
-use Illuminate\Http\Request;
 
 class WorkOrderController extends Controller
 {
-    public function store(Request $request)
+    public function store(StoreWorkOrderRequest $request)
     {
-        $data = $request->validate([
-            'apartment_unit_id' => ['required', 'exists:apartment_units,apartment_unit_id'],
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string', 'max:5000'],
-            'priority' => ['required', 'in:Low,Medium,High'],
-        ]);
+        $data = $request->validated();
 
         $workOrder = WorkOrder::create($data + ['status' => 'Open']);
 
@@ -24,11 +20,9 @@ class WorkOrderController extends Controller
         ], 201);
     }
 
-    public function updateStatus(Request $request, WorkOrder $workOrder)
+    public function updateStatus(UpdateWorkOrderStatusRequest $request, WorkOrder $workOrder)
     {
-        $data = $request->validate([
-            'status' => ['required', 'in:Open,In Progress,Completed'],
-        ]);
+        $data = $request->validated();
 
         $workOrder->update($data);
 

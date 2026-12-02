@@ -19,9 +19,18 @@ class ApartmentUnitController extends Controller
 
     public function index()
     {
-        $units = ApartmentUnit::with(['building', 'leases.tenant'])
+        $units = ApartmentUnit::query()
+            ->select([
+                'apartment_unit_id',
+                'building_id',
+                'unit_name',
+                'unit_number',
+                'monthly_rent',
+                'status',
+            ])
+            ->with('building:building_id,building_block')
             ->latest()
-            ->paginate(10);
+            ->paginate(5);
 
         return response()->json($units);
     }
@@ -29,7 +38,10 @@ class ApartmentUnitController extends Controller
     public function create()
     {
         return response()->json([
-            'buildings' => Building::all(),
+            'buildings' => Building::query()
+                ->select(['building_id', 'building_block'])
+                ->orderBy('building_block')
+                ->get(),
             'statuses' => ['Vacant', 'Occupied', 'Maintenance'],
         ]);
     }
@@ -40,7 +52,7 @@ class ApartmentUnitController extends Controller
 
         return response()->json([
             'message' => 'Apartment unit created successfully.',
-            'data' => $unit->load('building'),
+            'data' => $unit->load('building:building_id,building_block'),
         ], 201);
     }
 

@@ -132,6 +132,7 @@ class DashboardTest extends TestCase
             'building_id' => $building->building_id,
             'unit_name' => 'North View',
             'unit_number' => '101',
+            'monthly_rent' => 1200,
             'status' => 'Vacant',
         ]);
 
@@ -153,6 +154,7 @@ class DashboardTest extends TestCase
             'building_id' => $building->building_id,
             'unit_name' => 'North View',
             'unit_number' => '101',
+            'monthly_rent' => 1200,
             'status' => 'Vacant',
         ]);
 
@@ -189,6 +191,45 @@ class DashboardTest extends TestCase
             'building_id' => $building->building_id,
             'unit_name' => 'Riverside Suite',
             'unit_number' => '104A',
+        ]);
+    }
+
+    public function test_apartment_unit_text_is_trimmed_before_validation_and_storage()
+    {
+        $building = Building::create(['building_block' => 'A']);
+
+        $this->postJson('/api/apartment-units', [
+            'building_id' => $building->building_id,
+            'unit_name' => '  Riverside Suite  ',
+            'unit_number' => '  104A  ',
+            'monthly_rent' => 1400,
+            'status' => 'Vacant',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.unit_name', 'Riverside Suite')
+            ->assertJsonPath('data.unit_number', '104A');
+    }
+
+    public function test_apartment_unit_monthly_rent_can_be_updated()
+    {
+        $building = Building::create(['building_block' => 'A']);
+        $unit = ApartmentUnit::create([
+            'building_id' => $building->building_id,
+            'unit_name' => 'North View',
+            'unit_number' => '101',
+            'monthly_rent' => 1200,
+            'status' => 'Vacant',
+        ]);
+
+        $this->putJson('/api/apartment-units/' . $unit->apartment_unit_id, [
+            'monthly_rent' => 1750.50,
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.monthly_rent', '1750.50');
+
+        $this->assertDatabaseHas('apartment_units', [
+            'apartment_unit_id' => $unit->apartment_unit_id,
+            'monthly_rent' => 1750.50,
         ]);
     }
 

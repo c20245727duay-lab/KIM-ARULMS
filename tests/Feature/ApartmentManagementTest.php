@@ -45,6 +45,21 @@ class ApartmentManagementTest extends TestCase
             ->assertJsonPath('data.tenant_phone', '5551234567');
     }
 
+    public function test_named_residences_are_available_when_creating_apartment_units()
+    {
+        $response = $this->getJson('/api/apartment-units/create')->assertOk();
+        $buildingNames = collect($response->json('buildings'))->pluck('building_block');
+
+        foreach ([
+            'Pearl Residences',
+            'Amaia Residences',
+            'Mesavirre Garden Residences',
+            'Park INN Radison',
+        ] as $name) {
+            $this->assertContains($name, $buildingNames);
+        }
+    }
+
     public function test_lease_creation_bills_the_correct_total_and_occupies_the_unit()
     {
         $building = \App\Models\Building::create([
@@ -94,5 +109,51 @@ class ApartmentManagementTest extends TestCase
             'total_due' => 2500,
             'payment_status' => 'Paid',
         ]);
+    }
+
+    public function test_work_order_creation_and_status_updates_use_form_requests()
+    {
+        $building = \App\Models\Building::create([
+            'building_block' => 'A',
+        ]);
+        $unit = \App\Models\ApartmentUnit::create([
+            'building_id' => $building->building_id,
+            'unit_number' => '101',
+            'monthly_rent' => 1200,
+            'status' => 'Vacant',
+        ]);
+
+        $this->postJson('/api/work-orders', [
+            'apartment_unit_id' => $unit->apartment_unit_id,
+            'title' => ' <b>Fix faucet</b> ',
+            'description' => ' <i>Kitchen sink is leaking</i> ',
+            'priority' => 'High',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.title', 'Fix faucet')
+            ->assertJsonPath('data.status', 'Open');
+
+        $workOrder = \App\Models\WorkOrder::query()->firstOrFail();
+
+        $this->patchJson('/api/work-orders/'.$workOrder->id.'/status', [
+            'status' => ' Completed ',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'Completed');
+
+        $this->postJson('/api/work-orders', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'apartment_unit_id',
+                'title',
+                'description',
+                'priority',
+            ]);
+
+        $this->patchJson('/api/work-orders/'.$workOrder->id.'/status', [
+            'status' => 'Invalid',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('status');
     }
 }

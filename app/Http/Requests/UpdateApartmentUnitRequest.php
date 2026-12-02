@@ -13,6 +13,27 @@ class UpdateApartmentUnitRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $cleaned = [];
+
+        foreach (['unit_name', 'unit_number'] as $field) {
+            $value = $this->input($field);
+
+            if (is_string($value)) {
+                $cleaned[$field] = trim(strip_tags($value));
+            }
+        }
+
+        if (array_key_exists('unit_name', $cleaned) && $cleaned['unit_name'] === '') {
+            $cleaned['unit_name'] = null;
+        }
+
+        if ($cleaned !== []) {
+            $this->merge($cleaned);
+        }
+    }
+
     public function rules(): array
     {
         $routeUnit = $this->route('apartment_unit');

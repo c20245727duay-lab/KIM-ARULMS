@@ -14,9 +14,7 @@ return new class extends Migration
 
         Schema::create('buildings', function (Blueprint $table) {
             $table->id('building_id');
-
             $table->string('building_block')->unique();
-
             $table->timestamps();
         });
     }

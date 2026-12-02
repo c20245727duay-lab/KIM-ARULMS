@@ -17,6 +17,7 @@ type Tenant = {
 
 type VacantUnit = {
     apartment_unit_id: number;
+    unit_name?: string | null;
     unit_number: string;
     monthly_rent: number | string;
     building?: { building_block: string };
@@ -363,7 +364,7 @@ export default function Leases() {
                                         <option value="">Select a vacant unit</option>
                                         {options.vacant_units.map((unit) => (
                                             <option key={unit.apartment_unit_id} value={unit.apartment_unit_id}>
-                                                {unit.building?.building_block ?? 'Building'} · {unit.unit_number}
+                                                {unit.building?.building_block ?? 'Building'} · {unit.unit_name ? `${unit.unit_name} (${unit.unit_number})` : unit.unit_number}
                                             </option>
                                         ))}
                                     </select>

@@ -11,33 +11,57 @@ use App\Services\ApartmentRentalService;
 
 class LeaseController extends Controller
 {
-    protected ApartmentRentalService $service;
-
-    public function __construct(ApartmentRentalService $service)
-    {
-        $this->service = $service;
-    }
+    public function __construct(
+        protected ApartmentRentalService $service
+    ) {}
 
     public function index()
     {
-        $leases = Lease::with([
-            'tenant',
-            'apartmentUnit.building',
-            'utilityBills',
-        ])
+        $leases = Lease::query()
+            ->select([
+                'lease_id',
+                'tenant_id',
+                'apartment_unit_id',
+                'monthly_rent',
+                'security_deposit',
+                'lease_start',
+                'lease_end',
+            ])
+            ->with([
+                'tenant:tenant_id,tenant_name,tenant_email',
+                'apartmentUnit:apartment_unit_id,building_id,unit_number,monthly_rent',
+                'apartmentUnit.building:building_id,building_block',
+                'utilityBills:utility_bill_id,lease_id,utility_charge,total_due,payment_status',
+            ])
             ->latest()
-            ->paginate(10);
+            ->paginate(5);
 
         return response()->json($leases);
     }
 
     public function create()
     {
+        $tenants = Tenant::query()
+            ->select(['tenant_id', 'tenant_name', 'tenant_email'])
+            ->orderBy('tenant_name')
+            ->get();
+
+        $vacantUnits = ApartmentUnit::query()
+            ->select([
+                'apartment_unit_id',
+                'building_id',
+                'unit_name',
+                'unit_number',
+                'monthly_rent',
+            ])
+            ->with('building:building_id,building_block')
+            ->where('status', 'Vacant')
+            ->orderBy('unit_number')
+            ->get();
+
         return response()->json([
-            'tenants' => Tenant::all(),
-            'vacant_units' => ApartmentUnit::with('building')
-                ->where('status', 'Vacant')
-                ->get(),
+            'tenants' => $tenants,
+            'vacant_units' => $vacantUnits,
         ]);
     }
 
@@ -51,7 +75,7 @@ class LeaseController extends Controller
         ], 201);
     }
 
-    public function update(UpdateLeaseRequest $request, $id)
+    public function update(UpdateLeaseRequest $request, string $id)
     {
         $lease = $this->service->updateLease((int) $id, $request->validated());
 
