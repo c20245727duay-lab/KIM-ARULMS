@@ -1,3 +1,4 @@
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/app-layout';
 import { ApiError, apiRequest, getErrorMessage, type ApiValidationErrors, type PaginatedResponse } from '@/lib/api';
 import { type BreadcrumbItem } from '@/types';
@@ -14,6 +15,7 @@ type UnitStatus = 'Vacant' | 'Occupied' | 'Maintenance';
 type ApartmentUnit = {
     apartment_unit_id: number;
     building_id: number;
+    unit_name?: string | null;
     unit_number: string;
     monthly_rent: number | string | null;
     status: UnitStatus;
@@ -32,6 +34,7 @@ type UnitOptions = {
 
 type UnitForm = {
     building_id: string;
+    unit_name: string;
     unit_number: string;
     monthly_rent: string;
     status: UnitStatus;
@@ -39,6 +42,7 @@ type UnitForm = {
 
 const emptyUnitForm = (): UnitForm => ({
     building_id: '',
+    unit_name: '',
     unit_number: '',
     monthly_rent: '',
     status: 'Vacant',
@@ -59,6 +63,7 @@ export default function ApartmentUnits() {
     const [formOpen, setFormOpen] = useState(false);
     const [buildingFormOpen, setBuildingFormOpen] = useState(false);
     const [editingId, setEditingId] = useState<number | null>(null);
+    const [viewingUnit, setViewingUnit] = useState<ApartmentUnit | null>(null);
     const [form, setForm] = useState<UnitForm>(emptyUnitForm);
     const [buildingBlock, setBuildingBlock] = useState('');
     const [formErrors, setFormErrors] = useState<ApiValidationErrors>({});
@@ -112,6 +117,7 @@ export default function ApartmentUnits() {
         setEditingId(unit.apartment_unit_id);
         setForm({
             building_id: String(unit.building_id),
+            unit_name: unit.unit_name ?? '',
             unit_number: unit.unit_number,
             monthly_rent: unit.monthly_rent == null || unit.monthly_rent === '' ? '' : String(unit.monthly_rent),
             status: unit.status,
@@ -130,6 +136,7 @@ export default function ApartmentUnits() {
 
         const payload = {
             building_id: Number(form.building_id),
+            unit_name: form.unit_name,
             unit_number: form.unit_number,
             monthly_rent: form.monthly_rent.trim() === '' ? 0 : Number(form.monthly_rent),
             status: form.status,
@@ -264,6 +271,17 @@ export default function ApartmentUnits() {
                                     </select>
                                     <FieldError errors={formErrors} field="building_id" />
                                 </label>
+                                <label className="block text-sm font-medium" htmlFor="unit_name">
+                                    Unit name
+                                    <input
+                                        id="unit_name"
+                                        className={fieldClassName}
+                                        value={form.unit_name}
+                                        onChange={(event) => setForm({ ...form, unit_name: event.target.value })}
+                                        maxLength={255}
+                                    />
+                                    <FieldError errors={formErrors} field="unit_name" />
+                                </label>
                                 <label className="block text-sm font-medium" htmlFor="unit_number">
                                     Unit number
                                     <input
@@ -351,7 +369,10 @@ export default function ApartmentUnits() {
                                     units.map((unit) => (
                                         <tr key={unit.apartment_unit_id}>
                                             <td className="px-4 py-3">{unit.building?.building_block ?? '—'}</td>
-                                            <td className="px-4 py-3 font-medium">{unit.unit_number}</td>
+                                            <td className="px-4 py-3">
+                                                <span className="font-medium">{unit.unit_name || unit.unit_number}</span>
+                                                {unit.unit_name && <span className="mt-1 block text-xs text-neutral-500">{unit.unit_number}</span>}
+                                            </td>
                                             <td className="px-4 py-3">{formatAmount(unit.monthly_rent)}</td>
                                             <td className="px-4 py-3">
                                                 <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs dark:bg-neutral-800">
@@ -359,13 +380,22 @@ export default function ApartmentUnits() {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3 text-right">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => startEdit(unit)}
-                                                    className="font-medium text-sky-700 hover:underline dark:text-sky-300"
-                                                >
-                                                    Edit
-                                                </button>
+                                                <div className="flex justify-end gap-3">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setViewingUnit(unit)}
+                                                        className="font-medium text-neutral-700 hover:underline dark:text-neutral-300"
+                                                    >
+                                                        View
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => startEdit(unit)}
+                                                        className="font-medium text-sky-700 hover:underline dark:text-sky-300"
+                                                    >
+                                                        Edit
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
@@ -375,6 +405,53 @@ export default function ApartmentUnits() {
                     </div>
                     <Pagination page={page} lastPage={lastPage} onPageChange={setPage} />
                 </section>
+
+                <Dialog open={viewingUnit !== null} onOpenChange={(open) => !open && setViewingUnit(null)}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Apartment unit details</DialogTitle>
+                            <DialogDescription>
+                                {viewingUnit ? `Details for unit ${viewingUnit.unit_number}.` : 'Apartment unit details.'}
+                            </DialogDescription>
+                        </DialogHeader>
+                        {viewingUnit && (
+                            <dl className="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <dt className="text-sm text-neutral-500">Building</dt>
+                                    <dd className="mt-1 font-medium">{viewingUnit.building?.building_block ?? '—'}</dd>
+                                </div>
+                                <div>
+                                    <dt className="text-sm text-neutral-500">Unit</dt>
+                                    <dd className="mt-1 font-medium">{viewingUnit.unit_number}</dd>
+                                </div>
+                                {viewingUnit.unit_name && (
+                                    <div>
+                                        <dt className="text-sm text-neutral-500">Unit name</dt>
+                                        <dd className="mt-1 font-medium">{viewingUnit.unit_name}</dd>
+                                    </div>
+                                )}
+                                <div>
+                                    <dt className="text-sm text-neutral-500">Monthly rent</dt>
+                                    <dd className="mt-1 font-medium">{formatAmount(viewingUnit.monthly_rent)}</dd>
+                                </div>
+                                <div>
+                                    <dt className="text-sm text-neutral-500">Status</dt>
+                                    <dd className="mt-1 font-medium">{viewingUnit.status}</dd>
+                                </div>
+                            </dl>
+                        )}
+                        <DialogFooter>
+                            <DialogClose asChild>
+                                <button
+                                    type="button"
+                                    className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                                >
+                                    Close
+                                </button>
+                            </DialogClose>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
             </main>
         </AppLayout>
     );

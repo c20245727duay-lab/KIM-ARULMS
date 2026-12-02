@@ -106,7 +106,7 @@ export default function Welcome() {
                                                 {apartment.reviews} reviews
                                             </p>
                                             <p className="font-semibold text-neutral-900 dark:text-neutral-100">
-                                                ${apartment.rent.toLocaleString()}
+                                                ₱{apartment.rent.toLocaleString()}
                                                 <span className="font-normal text-neutral-500"> / month</span>
                                             </p>
                                         </div>

@@ -50,6 +50,7 @@ class LeaseController extends Controller
             ->select([
                 'apartment_unit_id',
                 'building_id',
+                'unit_name',
                 'unit_number',
                 'monthly_rent',
             ])
