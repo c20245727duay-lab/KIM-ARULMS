@@ -5,10 +5,10 @@ import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/com
 import { useCallback, useEffect, useState } from 'react';
 
 const apartments = [
-    { id: 1, name: 'Pearl Residences', location: 'Downtown, Seattle', rent: 2400, rating: 4.9, reviews: 124, bedrooms: 2 },
-    { id: 2, name: 'Amaia Residences', location: 'SoHo, New York', rent: 3200, rating: 4.8, reviews: 96, bedrooms: 1 },
-    { id: 3, name: 'Mesavirre Garden Residences', location: 'West Loop, Chicago', rent: 2150, rating: 4.7, reviews: 82, bedrooms: 2 },
-    { id: 4, name: 'Park INN Radison', location: 'Greenwood, Seattle', rent: 1850, rating: 4.8, reviews: 68, bedrooms: 1 },
+    { id: 1, name: 'MANHATTAN BUILDING 13', location: 'Bacolod,Lacson st.', rent: 2400, rating: 4.9, reviews: 124, bedrooms: 2 },
+    { id: 2, name: 'Lfisher A-102', location: 'Bacolod,Lacson st.', rent: 3200, rating: 4.8, reviews: 96, bedrooms: 1 },
+    { id: 3, name: 'MANHATTAN BUILDING 11', location: 'Bacolod,Lacson st.', rent: 2150, rating: 4.7, reviews: 82, bedrooms: 2 },
+    { id: 4, name: 'MANHATTAN BUILDING 12', location: 'Bacolod,Lacson st.', rent: 1900, rating: 4.8, reviews: 68, bedrooms: 1 },
 ];
 
 export default function Welcome() {
@@ -20,6 +20,8 @@ export default function Welcome() {
     const [canScrollNext, setCanScrollNext] = useState(false);
 
     const updateCarousel = useCallback((api: CarouselApi) => {
+        if (!api) return;
+
         setCarouselPage(api.selectedScrollSnap() + 1);
         setCarouselPages(api.scrollSnapList().length);
         setCanScrollPrev(api.canScrollPrev());
