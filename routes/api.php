@@ -12,11 +12,13 @@ Route::post('/tenants', [TenantController::class, 'store']);
 
 Route::get('/apartment-units/create', [ApartmentUnitController::class, 'create']);
 Route::apiResource('apartment-units', ApartmentUnitController::class)
-    ->only(['index', 'store', 'update']);
+    ->only(['index', 'store', 'update'])
+    ->names('api.apartment-units');
 
 Route::get('/leases/create', [LeaseController::class, 'create']);
 Route::apiResource('leases', LeaseController::class)
-    ->only(['index', 'store', 'update']);
+    ->only(['index', 'store', 'update'])
+    ->names('api.leases');
 
 Route::post('/work-orders', [WorkOrderController::class, 'store']);
 Route::patch('/work-orders/{workOrder}/status', [WorkOrderController::class, 'updateStatus']);
