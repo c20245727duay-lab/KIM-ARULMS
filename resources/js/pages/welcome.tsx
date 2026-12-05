@@ -5,10 +5,10 @@ import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/com
 import { useCallback, useEffect, useState } from 'react';
 
 const apartments = [
-    { id: 1, name: 'MANHATTAN BUILDING 13', location: 'Bacolod,Lacson st.', rent: 2400, rating: 4.9, reviews: 124, bedrooms: 2 },
-    { id: 2, name: 'Lfisher A-102', location: 'Bacolod,Lacson st.', rent: 3200, rating: 4.8, reviews: 96, bedrooms: 1 },
-    { id: 3, name: 'MANHATTAN BUILDING 11', location: 'Bacolod,Lacson st.', rent: 2150, rating: 4.7, reviews: 82, bedrooms: 2 },
-    { id: 4, name: 'MANHATTAN BUILDING 12', location: 'Bacolod,Lacson st.', rent: 1900, rating: 4.8, reviews: 68, bedrooms: 1 },
+    { id: 1, name: 'MANHATTAN BUILDING 13', location: 'Bacolod,Lacson st.', rent: 2400, rating: 4.9, reviews: 124, bedrooms: 2, image: '/images/apartment-rental.jpg' },
+    { id: 2, name: 'Lfisher A-102', location: 'Bacolod,Lacson st.', rent: 3200, rating: 4.8, reviews: 96, bedrooms: 1, image: '/images/apartment-rental-2.jpg' },
+    { id: 3, name: 'MANHATTAN BUILDING 11', location: 'Bacolod,Lacson st.', rent: 2150, rating: 4.7, reviews: 82, bedrooms: 2, image: '/images/apartment-rental-3.jpg' },
+    { id: 4, name: 'MANHATTAN BUILDING 12', location: 'Bacolod,Lacson st.', rent: 1900, rating: 4.8, reviews: 68, bedrooms: 1, image: '/images/apartment-rental-4.jpg' },
 ];
 
 export default function Welcome() {
@@ -87,6 +87,11 @@ export default function Welcome() {
                             {apartments.map((apartment) => (
                                 <CarouselItem key={apartment.id} className="sm:basis-1/2">
                                     <article className="h-full rounded-xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+                                        <img
+                                            src={apartment.image}
+                                            alt={`${apartment.name} apartment rental`}
+                                            className="mb-4 aspect-[16/7] w-full rounded-lg object-cover"
+                                        />
                                         <div className="flex items-start justify-between gap-4">
                                             <div>
                                                 <h2 className="font-semibold text-neutral-900 dark:text-neutral-100">{apartment.name}</h2>
