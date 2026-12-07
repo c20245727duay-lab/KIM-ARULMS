@@ -1,14 +1,14 @@
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Building2, MapPin, Star } from 'lucide-react';
+import { Building2, MapPin } from 'lucide-react';
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from '@/components/ui/carousel';
 import { useCallback, useEffect, useState } from 'react';
 
 const apartments = [
-    { id: 1, name: 'MANHATTAN BUILDING 13', location: 'Bacolod,Lacson st.', rent: 2400, rating: 4.9, reviews: 124, bedrooms: 2, image: '/images/apartment-rental.jpg' },
-    { id: 2, name: 'Lfisher A-102', location: 'Bacolod,Lacson st.', rent: 3200, rating: 4.8, reviews: 96, bedrooms: 1, image: '/images/apartment-rental-2.jpg' },
-    { id: 3, name: 'MANHATTAN BUILDING 11', location: 'Bacolod,Lacson st.', rent: 2150, rating: 4.7, reviews: 82, bedrooms: 2, image: '/images/apartment-rental-3.jpg' },
-    { id: 4, name: 'MANHATTAN BUILDING 12', location: 'Bacolod,Lacson st.', rent: 1900, rating: 4.8, reviews: 68, bedrooms: 1, image: '/images/apartment-rental-4.jpg' },
+    { id: 1, name: 'MANHATTAN BUILDING 13', location: 'Bacolod,Lacson st.', rent: 2400, reviews: 124, bedrooms: 2, image: '/images/apartment-rental.jpg' },
+    { id: 2, name: 'Lfisher A-102', location: 'Bacolod,Lacson st.', rent: 3200, reviews: 96, bedrooms: 1, image: '/images/apartment-rental-2.jpg' },
+    { id: 3, name: 'MANHATTAN BUILDING 11', location: 'Bacolod,Lacson st.', rent: 2150, reviews: 82, bedrooms: 2, image: '/images/apartment-rental-3.jpg' },
+    { id: 4, name: 'MANHATTAN BUILDING 12', location: 'Bacolod,Lacson st.', rent: 1900, reviews: 68, bedrooms: 1, image: '/images/apartment-rental-4.jpg' },
 ];
 
 export default function Welcome() {
@@ -99,10 +99,6 @@ export default function Welcome() {
                                                     <MapPin className="size-4" />
                                                     {apartment.location}
                                                 </p>
-                                            </div>
-                                            <div className="flex shrink-0 items-center gap-1 rounded-md bg-amber-50 px-2 py-1 text-sm font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
-                                                <Star className="size-3.5 fill-current" />
-                                                {apartment.rating}
                                             </div>
                                         </div>
 
